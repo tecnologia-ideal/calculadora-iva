@@ -9,6 +9,10 @@
     h1 { font-size: 1.5rem; }
     label { display: block; margin-top: 1.5rem; font-weight: 600; }
     input { width: 100%; box-sizing: border-box; padding: .6rem; font-size: 1rem; margin-top: .4rem; }
+    button { padding: .6rem 1rem; font-size: 1rem; margin: .8rem .4rem 0 0; }
+    #mensaje, .aviso { color: #b91c1c; min-height: 1.2rem; }
+    #resultado { font-weight: 600; margin-top: 1rem; }
+    section { border-top: 1px solid #e5e7eb; margin-top: 2rem; padding-top: 1rem; }
   </style>
 </head>
 <body>
@@ -16,5 +20,20 @@
   <p>Escribe un precio para calcular su IVA.</p>
   <label for="precio">Precio</label>
   <input id="precio" type="text" inputmode="decimal" placeholder="Ejemplo: 100">
+  <label for="descuento">Descuento (%), solo para "Aplicar descuento"</label>
+  <input id="descuento" type="text" inputmode="decimal" placeholder="Ejemplo: 10">
+  <div>
+    <button id="btn-iva" type="button">Calcular IVA</button>
+    <button id="btn-quitar" type="button">Quitar IVA</button>
+    <button id="btn-descuento" type="button">Aplicar descuento</button>
+  </div>
+  <p id="mensaje" class="aviso" role="alert"></p>
+  <p id="resultado" aria-live="polite"></p>
+
+
+  <script src="src/iva.js"></script>
+  <script src="src/precios.js"></script>
+  <script src="src/validar.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
