@@ -3,7 +3,8 @@ create table public.historial_calculos (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
   operacion text not null check (operacion in ('iva', 'quitar_iva', 'descuento')),
-  precio numeric(14, 2) not null check (precio >= 0),
+  -- 12 decimales: guarda el precio tal como se calculó, sin redondearlo.
+  precio numeric(22, 12) not null check (precio >= 0),
   resultado jsonb not null,
   creado_en timestamptz not null default now()
 );

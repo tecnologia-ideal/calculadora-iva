@@ -50,20 +50,25 @@
     }
   }
 
+  let generacion = 0;
+
   async function refrescarHistorial() {
     const lista = $('historial');
+    const miGeneracion = ++generacion;
     lista.textContent = '';
     if (!cliente) return;
     try {
       const filas = await listarHistorial(cliente);
+      // Si mientras tanto cambió la sesión o se pidió otra lectura, esta respuesta ya no vale.
+      if (miGeneracion !== generacion) return;
       mostrar('aviso-historial', filas.length ? '' : 'Todavía no hay cálculos guardados.');
       for (const f of filas) {
         const li = document.createElement('li');
-        li.textContent = new Date(f.creado_en).toLocaleString('es-MX') + ' · ' + f.operacion + ' · precio ' + dinero(Number(f.precio)) + ' · ' + JSON.stringify(f.resultado);
+        li.textContent = new Date(f.creado_en).toLocaleString('es-MX') + ' · ' + f.operacion + ' · precio ' + String(Number(f.precio)) + ' · ' + JSON.stringify(f.resultado);
         lista.appendChild(li);
       }
     } catch (e) {
-      mostrar('aviso-historial', e.message);
+      if (miGeneracion === generacion) mostrar('aviso-historial', e.message);
     }
   }
 
@@ -91,5 +96,10 @@
   $('btn-entrar').addEventListener('click', () => acceder(false));
   $('btn-crear').addEventListener('click', () => acceder(true));
   $('btn-salir').addEventListener('click', async () => { if (cliente) { await cliente.auth.signOut({ scope: 'local' }); } await refrescarSesion(); });
+  // Si la sesión cambia en otra pestaña (o se vence), esta pantalla se actualiza sola.
+  // Se difiere con setTimeout para no llamar a Supabase dentro del propio aviso (puede bloquearse).
+  if (cliente) {
+    cliente.auth.onAuthStateChange(() => { setTimeout(refrescarSesion, 0); });
+  }
   refrescarSesion();
 })();

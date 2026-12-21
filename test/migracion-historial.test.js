@@ -32,3 +32,8 @@ test('no borra ni cambia datos existentes', () => {
 test('user_id viene de la sesión y no de lo que mande el navegador', () => {
   assert.match(sql, /user_id uuid not null default auth\.uid\(\)/);
 });
+
+test('el precio se guarda sin redondear a centavos', () => {
+  assert.match(sql, /precio numeric\(22, 12\)/);
+  assert.doesNotMatch(sql, /numeric\(14, 2\)/);
+});
