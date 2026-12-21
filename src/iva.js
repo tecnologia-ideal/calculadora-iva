@@ -1,10 +1,14 @@
-const TASA_IVA = 0.16;
 const PRECIO_MAXIMO = 1e9;
 
-// Redondea a 2 decimales; limpia el ruido de la coma flotante antes de redondear.
-function redondear(valor) {
-  const limpio = Number(valor.toPrecision(12));
-  return Math.round(Number(limpio + 'e2')) / 100;
+// Cálculo exacto con enteros (BigInt): 12 decimales de trabajo y redondeo a centavos hacia arriba en medio centavo.
+const CENTAVO = 10n ** 10n;
+
+function aEscala(valor) {
+  return BigInt(valor.toFixed(12).replace('.', ''));
+}
+
+function aCentavos(enEscala) {
+  return (enEscala + CENTAVO / 2n) / CENTAVO;
 }
 
 function calcularIva(precio) {
@@ -17,9 +21,10 @@ function calcularIva(precio) {
   if (precio > PRECIO_MAXIMO) {
     throw new Error('El precio es demasiado grande.');
   }
-  const iva = redondear(precio * TASA_IVA);
-  const total = redondear(precio + iva);
-  return { iva, total };
+  const base = aEscala(precio);
+  const ivaCentavos = aCentavos((base * 16n) / 100n);
+  const totalCentavos = aCentavos(base + ivaCentavos * CENTAVO);
+  return { iva: Number(ivaCentavos) / 100, total: Number(totalCentavos) / 100 };
 }
 
 module.exports = { calcularIva };

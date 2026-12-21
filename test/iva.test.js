@@ -31,3 +31,10 @@ test('calcularIva: rechaza entradas de abuso (NaN, infinitos, tipos raros, monto
     assert.throws(() => calcularIva(malo), Error, `debe rechazar ${String(malo)}`);
   }
 });
+
+test('calcularIva: precios muy pequeños y grandes con más de dos decimales', () => {
+  assert.deepStrictEqual(calcularIva(0.000001), { iva: 0, total: 0 });
+  assert.deepStrictEqual(calcularIva(100000000.0049), { iva: 16000000, total: 116000000 });
+  assert.deepStrictEqual(calcularIva(0.03), { iva: 0, total: 0.03 });
+  assert.deepStrictEqual(calcularIva(0.05), { iva: 0.01, total: 0.06 });
+});
