@@ -10,14 +10,15 @@ function validarNumero(valor, nombre) {
   }
 }
 
-function redondear(valor) {
-  return Math.round((valor + Number.EPSILON) * 100) / 100;
+// Pasa el precio a centavos enteros para evitar errores de decimales flotantes.
+function aCentavos(valor) {
+  return Math.round(valor * 100);
 }
 
 // Dado un precio con IVA (16 %), regresa el precio sin IVA con 2 decimales.
 function quitarIva(precioConIva) {
   validarNumero(precioConIva, 'El precio');
-  return redondear(precioConIva / (1 + TASA_IVA));
+  return Math.round((aCentavos(precioConIva) * 100) / (100 + TASA_IVA * 100)) / 100;
 }
 
 // Aplica un porcentaje de descuento (0 a 100) a un precio; regresa el precio final con 2 decimales.
@@ -27,7 +28,7 @@ function aplicarDescuento(precio, porcentaje) {
   if (porcentaje > 100) {
     throw new Error('El descuento debe estar entre 0 y 100.');
   }
-  return redondear(precio * (1 - porcentaje / 100));
+  return Math.round((aCentavos(precio) * (100 - porcentaje)) / 100) / 100;
 }
 
 module.exports = { quitarIva, aplicarDescuento };

@@ -21,3 +21,7 @@ test('aplicarDescuento: rechaza descuento fuera de 0 a 100 y valores inválidos'
   assert.throws(() => aplicarDescuento(-200, 10), /negativo/);
   assert.throws(() => aplicarDescuento('200', 10), /número válido/);
 });
+
+test('aplicarDescuento: redondea medio centavo hacia arriba (2.65 con 10 % queda en 2.39)', () => {
+  assert.strictEqual(aplicarDescuento(2.65, 10), 2.39);
+});
