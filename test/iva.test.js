@@ -21,3 +21,13 @@ test('un precio negativo lanza un error en español', () => {
 test('un valor no numérico lanza un error en español', () => {
   assert.throws(() => calcularIva('abc'), /número válido/);
 });
+
+test('calcularIva: redondea bien un precio con más de dos decimales (10.075 -> total 11.69)', () => {
+  assert.deepStrictEqual(calcularIva(10.075), { iva: 1.61, total: 11.69 });
+});
+
+test('calcularIva: rechaza entradas de abuso (NaN, infinitos, tipos raros, montos enormes)', () => {
+  for (const malo of [NaN, Infinity, -Infinity, null, undefined, '100', {}, [], true, 1e10, 1e307, Number.MAX_VALUE]) {
+    assert.throws(() => calcularIva(malo), Error, `debe rechazar ${String(malo)}`);
+  }
+});

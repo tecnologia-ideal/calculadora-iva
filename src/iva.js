@@ -1,7 +1,10 @@
 const TASA_IVA = 0.16;
+const PRECIO_MAXIMO = 1e9;
 
+// Redondea a 2 decimales; limpia el ruido de la coma flotante antes de redondear.
 function redondear(valor) {
-  return Math.round((valor + Number.EPSILON) * 100) / 100;
+  const limpio = Number(valor.toPrecision(12));
+  return Math.round(Number(limpio + 'e2')) / 100;
 }
 
 function calcularIva(precio) {
@@ -10,6 +13,9 @@ function calcularIva(precio) {
   }
   if (precio < 0) {
     throw new Error('El precio no puede ser negativo.');
+  }
+  if (precio > PRECIO_MAXIMO) {
+    throw new Error('El precio es demasiado grande.');
   }
   const iva = redondear(precio * TASA_IVA);
   const total = redondear(precio + iva);
