@@ -25,3 +25,12 @@ test('aplicarDescuento: rechaza descuento fuera de 0 a 100 y valores inválidos'
 test('aplicarDescuento: redondea medio centavo hacia arriba (2.65 con 10 % queda en 2.39)', () => {
   assert.strictEqual(aplicarDescuento(2.65, 10), 2.39);
 });
+
+test('quitarIva y aplicarDescuento: rechazan entradas de abuso (NaN, infinitos, tipos raros, montos enormes)', () => {
+  for (const malo of [NaN, Infinity, -Infinity, null, undefined, '100', {}, [], true, 1e10, 1e307]) {
+    assert.throws(() => quitarIva(malo), Error, `quitarIva debe rechazar ${String(malo)}`);
+    assert.throws(() => aplicarDescuento(malo, 10), Error, `aplicarDescuento debe rechazar ${String(malo)} como precio`);
+  }
+  assert.throws(() => aplicarDescuento(100, NaN), Error);
+  assert.throws(() => aplicarDescuento(100, Infinity), Error);
+});

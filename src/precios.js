@@ -1,5 +1,6 @@
 // Funciones de cálculo de precios: quitar el IVA y aplicar descuentos.
 const TASA_IVA = 0.16;
+const PRECIO_MAXIMO = 1e9;
 
 function validarNumero(valor, nombre) {
   if (typeof valor !== 'number' || !Number.isFinite(valor)) {
@@ -7,6 +8,9 @@ function validarNumero(valor, nombre) {
   }
   if (valor < 0) {
     throw new Error(`${nombre} no puede ser negativo.`);
+  }
+  if (valor > PRECIO_MAXIMO) {
+    throw new Error(`${nombre} es demasiado grande.`);
   }
 }
 
