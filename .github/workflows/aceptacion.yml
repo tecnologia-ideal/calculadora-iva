@@ -1,0 +1,26 @@
+name: Aceptación en navegador
+# Abre la pantalla en un navegador real y repite la lista de pruebas del módulo, como lo haría una persona.
+# Guarda capturas de pantalla (computadora y celular) como evidencia para quien acepta el módulo.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  aceptacion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:aceptacion
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-aceptacion
+          path: resultados-aceptacion/
+          retention-days: 14
