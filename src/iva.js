@@ -3,8 +3,14 @@ const PRECIO_MAXIMO = 1e9;
 // Cálculo exacto con enteros (BigInt): 12 decimales de trabajo y redondeo a centavos hacia arriba en medio centavo.
 const CENTAVO = 10n ** 10n;
 
+// Usa el texto más corto del número (10000.005 y no 10000.004999...) para no arrastrar ruido de coma flotante.
 function aEscala(valor) {
-  return BigInt(valor.toFixed(12).replace('.', ''));
+  let texto = String(valor);
+  if (texto.includes('e')) {
+    texto = valor.toFixed(12);
+  }
+  const [entero, decimales = ''] = texto.split('.');
+  return BigInt(entero + decimales.padEnd(12, '0').slice(0, 12));
 }
 
 function aCentavos(enEscala) {

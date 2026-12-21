@@ -38,3 +38,8 @@ test('calcularIva: precios muy pequeños y grandes con más de dos decimales', (
   assert.deepStrictEqual(calcularIva(0.03), { iva: 0, total: 0.03 });
   assert.deepStrictEqual(calcularIva(0.05), { iva: 0.01, total: 0.06 });
 });
+
+test('calcularIva: medio centavo exacto en precios con 3 decimales (10000.005 -> total 11600.01)', () => {
+  assert.deepStrictEqual(calcularIva(10000.005), { iva: 1600, total: 11600.01 });
+  assert.deepStrictEqual(calcularIva(10.075), { iva: 1.61, total: 11.69 });
+});
