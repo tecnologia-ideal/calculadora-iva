@@ -7,7 +7,11 @@ function validarPrecio(texto) {
   if (!/^\d+(\.\d+)?$/.test(limpio)) {
     return { valido: false, valor: null, mensaje: 'Escribe solo números' };
   }
-  return { valido: true, valor: Number(limpio), mensaje: '' };
+  const valor = Number(limpio);
+  if (!Number.isFinite(valor)) {
+    return { valido: false, valor: null, mensaje: 'El número es demasiado grande' };
+  }
+  return { valido: true, valor, mensaje: '' };
 }
 
 module.exports = { validarPrecio };
