@@ -1,0 +1,49 @@
+name: Tarea
+description: Una tarea de desarrollo con su nivel de aprobación y sus criterios de aprobado
+title: "[Tarea] "
+body:
+  - type: textarea
+    id: que
+    attributes:
+      label: Qué se necesita
+      description: En una o dos frases, qué debe poder hacer el sistema.
+    validations:
+      required: true
+  - type: dropdown
+    id: nivel
+    attributes:
+      label: Quién aprueba (nivel)
+      description: "Automático = solo textos/estilos, sin lógica, datos, dinero ni permisos; lo une la regla automática. Coordinador = cambia pantallas o funciones sin tocar dinero, permisos ni datos. Líder = toca dinero, permisos o datos. Ante la duda, el nivel más alto."
+      options:
+        - Automático (nadie)
+        - Coordinador
+        - Líder
+    validations:
+      required: true
+  - type: input
+    id: porque
+    attributes:
+      label: Por qué ese nivel (una línea)
+      description: "Ejemplo: Líder: guarda datos por empresa."
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aprobado (los escribe el líder)
+      description: "Cada uno debe poder comprobarse. Formato: Dado ..., cuando ..., entonces ... (o lista con casillas)."
+      value: |
+        - [ ] Dado ..., cuando ..., entonces ...
+        - [ ] Caso de error: ...
+    validations:
+      required: true
+  - type: textarea
+    id: dudas
+    attributes:
+      label: Dudas y supuestos
+      description: Dudas del negocio (esperan al líder) y supuestos que Claude tomó (con aviso).
+  - type: input
+    id: depende
+    attributes:
+      label: Depende de
+      description: Número de otra tarea, si existe. Evitar dependencias para poder trabajar en cola.

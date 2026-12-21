@@ -1,0 +1,49 @@
+name: Verifica nivel por archivos
+# Respaldo: si el PR toca archivos delicados, el nivel mínimo es Líder (o Coordinador),
+# sin importar lo que Claude haya marcado. Si el nivel marcado es menor, el chequeo falla.
+on:
+  pull_request:
+    types: [opened, synchronize, edited, reopened]
+permissions:
+  pull-requests: write
+  contents: read
+jobs:
+  nivel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const files = await github.paginate(github.rest.pulls.listFiles, {...context.repo, pull_number: pr.number, per_page: 100});
+            const lider = [
+              [/^supabase\/migrations\//, 'migración de base de datos'],
+              [/^\.github\//, 'GitHub Actions o plantillas (.github/)'],
+              [/^(CLAUDE|AGENTS)\.md$/, 'reglas de Claude/Codex'],
+              [/^\.claude\//, 'configuración de Claude (.claude/)'],
+              [/^\.env/, 'variables de entorno'],
+              [/^(vercel\.json|package\.json|package-lock\.json|next\.config\.[jt]s|middleware\.[jt]s)$/, 'configuración o dependencias'],
+              [/(auth|login|session|permission|role|rls|policy|policies)/i, 'login, permisos o RLS'],
+              [/(payment|billing|checkout|stripe|mercadopago|invoice|factur|price|precio|cobro)/i, 'dinero'],
+            ];
+            const coord = [[/^(src|app|pages|components|lib)\//, 'código de la aplicación']];
+            const hallazgos = [];
+            let minimo = 0; // 0 Automático, 1 Coordinador, 2 Líder
+            for (const f of files) {
+              for (const [re, por] of lider) if (re.test(f.filename)) { minimo = 2; hallazgos.push(`${f.filename} → Líder (${por})`); break; }
+              if (minimo < 2) for (const [re, por] of coord) if (re.test(f.filename)) { minimo = Math.max(minimo, 1); }
+            }
+            if (files.length > 3 || files.reduce((s, f) => s + f.changes, 0) > 50) minimo = Math.max(minimo, 1);
+            const cuerpo = pr.body || '';
+            const marcado = (n) => new RegExp(`\\[[xX]\\]\\s*${n}`).test(cuerpo);
+            const declarado = marcado('Líder') ? 2 : marcado('Coordinador') ? 1 : marcado('Autom') ? 0 : -1;
+            const nombres = ['Automático', 'Coordinador', 'Líder'];
+            const etiqueta = ['aprueba:nadie', 'aprueba:coordinador', 'aprueba:lider'][minimo];
+            if (minimo === 2) {
+              try { await github.rest.issues.createLabel({...context.repo, name: 'aprueba:lider', color: 'd73a4a'}); } catch (e) {}
+              await github.rest.issues.addLabels({...context.repo, issue_number: pr.number, labels: ['aprueba:lider']});
+            }
+            core.summary.addHeading('Nivel mínimo por archivos: ' + nombres[minimo])
+              .addList(hallazgos.length ? hallazgos : ['Sin archivos delicados']).write();
+            if (declarado === -1) core.setFailed('Marca el nivel en el PR (Automático, Coordinador o Líder).');
+            else if (declarado < minimo) core.setFailed(`El PR marca ${nombres[declarado]} pero por los archivos que toca el mínimo es ${nombres[minimo]}. Sube el nivel y espera la aprobación que corresponde.`);
