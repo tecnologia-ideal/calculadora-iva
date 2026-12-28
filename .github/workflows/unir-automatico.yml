@@ -12,6 +12,7 @@ permissions:
   contents: write
   pull-requests: write
   actions: write
+  issues: write
 concurrency:
   group: unir-automatico-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -51,6 +52,11 @@ jobs:
             estado=$(gh pr view "$PR_URL" --json state --jq .state)
             if [ "$estado" = "MERGED" ]; then
               gh workflow run publicar-pagina.yml --repo "$GITHUB_REPOSITORY" --ref main
+              # La unión hecha con el token de Actions no cierra sola los issues enlazados.
+              # Solo se cierran los de este repositorio; las referencias a otros repositorios se omiten.
+              for n in $(gh pr view "$PR_URL" --json closingIssuesReferences --jq '.closingIssuesReferences[]|select(.url|startswith("https://github.com/'"$GITHUB_REPOSITORY"'/issues/"))|.number'); do
+                gh issue close "$n" --repo "$GITHUB_REPOSITORY" --reason completed --comment "Cerrado por la unión automática del PR."
+              done
               echo "PR unido; se pidió publicar la página." >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
