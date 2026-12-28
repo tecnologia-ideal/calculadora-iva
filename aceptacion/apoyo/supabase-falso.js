@@ -1,18 +1,24 @@
 // Supabase simulado para las pruebas de pantalla: acceso con correo y contraseña e historial por usuario.
 // Imita lo que hace la base real (cada persona solo ve lo suyo). La separación real se prueba aparte, con
 // test/rls.integracion.test.js contra el proyecto de PRUEBA de Supabase. Los datos de aquí son inventados.
+const crypto = require('node:crypto');
 const URL_FALSA = 'https://prueba.supabase.test';
+// Las contraseñas se generan en cada corrida: no hay ninguna escrita en archivos versionados.
+const clave = () => crypto.randomBytes(12).toString('hex');
 const USUARIOS = {
-  'ana@prueba.test': { id: 'u-ana', clave: 'clave-de-prueba-a' },
-  'luis@prueba.test': { id: 'u-luis', clave: 'clave-de-prueba-b' },
+  'ana@prueba.test': { id: 'u-ana', clave: clave() },
+  'luis@prueba.test': { id: 'u-luis', clave: clave() },
 };
+const ANA = { correo: 'ana@prueba.test', clave: USUARIOS['ana@prueba.test'].clave };
+const LUIS = { correo: 'luis@prueba.test', clave: USUARIOS['luis@prueba.test'].clave };
+const CLAVE_MALA = clave();
 
 function base64url(objeto) {
   return Buffer.from(JSON.stringify(objeto)).toString('base64url');
 }
 function tokenDe(usuarioId, correo) {
   const ahora = Math.floor(Date.now() / 1000);
-  return [base64url({ alg: 'HS256', typ: 'JWT' }), base64url({ sub: usuarioId, email: correo, role: 'authenticated', aud: 'authenticated', exp: ahora + 3600 }), 'firma-de-prueba'].join('.');
+  return [base64url({ alg: 'HS256', typ: 'JWT' }), base64url({ sub: usuarioId, email: correo, role: 'authenticated', aud: 'authenticated', exp: ahora + 3600 }), crypto.randomBytes(8).toString('hex')].join('.');
 }
 function usuarioDelToken(cabecera) {
   const token = (cabecera || '').replace(/^Bearer /i, '');
@@ -25,9 +31,9 @@ async function instalarSupabaseFalso(page) {
   const filas = [];
   const peticiones = { inserts: 0 };
   let contador = 0;
-  await page.addInitScript((url) => {
-    Object.defineProperty(window, 'CONFIG_SUPABASE', { value: { url, anonKey: 'llave-anon-de-prueba' }, writable: false, configurable: false });
-  }, URL_FALSA);
+  await page.addInitScript((config) => {
+    Object.defineProperty(window, 'CONFIG_SUPABASE', { value: config, writable: false, configurable: false });
+  }, { url: URL_FALSA, anonKey: crypto.randomBytes(8).toString('hex') });
   const cors = {
     'access-control-allow-origin': '*',
     'access-control-allow-headers': '*',
@@ -67,4 +73,4 @@ async function instalarSupabaseFalso(page) {
   return { peticiones };
 }
 
-module.exports = { instalarSupabaseFalso, USUARIOS };
+module.exports = { instalarSupabaseFalso, ANA, LUIS, CLAVE_MALA };

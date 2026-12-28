@@ -2,11 +2,9 @@
 const { test, expect } = require('@playwright/test');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
-const { instalarSupabaseFalso } = require('./apoyo/supabase-falso');
+const { instalarSupabaseFalso, ANA, LUIS, CLAVE_MALA } = require('./apoyo/supabase-falso');
 
 const pantalla = pathToFileURL(path.join(__dirname, '..', 'index.html')).href;
-const ANA = { correo: 'ana@prueba.test', clave: 'clave-de-prueba-a' };
-const LUIS = { correo: 'luis@prueba.test', clave: 'clave-de-prueba-b' };
 
 let supa;
 test.beforeEach(async ({ page }) => {
@@ -78,7 +76,7 @@ test('Con sesión, "abc" muestra el error y no se guarda', async ({ page }) => {
 });
 
 test('Con una contraseña mala veo "Correo o contraseña incorrectos"', async ({ page }) => {
-  await entrar(page, { correo: ANA.correo, clave: 'otra-clave' });
+  await entrar(page, { correo: ANA.correo, clave: CLAVE_MALA });
   await expect(page.locator('#aviso-acceso')).toHaveText('Correo o contraseña incorrectos');
   await expect(page.locator('#seccion-historial')).toBeHidden();
 });
