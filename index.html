@@ -21,10 +21,34 @@
   <p id="mensaje" class="aviso" role="alert"></p>
   <p id="resultado" aria-live="polite"></p>
 
+  <section id="seccion-acceso">
+    <h2>Entrar</h2>
+    <div id="acceso">
+      <p>Entra para guardar tus cálculos en tu historial.</p>
+      <label for="correo">Correo</label>
+      <input id="correo" type="email" autocomplete="email">
+      <label for="clave">Contraseña</label>
+      <input id="clave" type="password" autocomplete="current-password">
+      <button id="btn-entrar" class="principal" type="button">Entrar</button>
+      <p id="aviso-acceso" class="aviso" role="alert"></p>
+    </div>
+    <div id="cuenta" hidden>
+      <p>Sesión: <span id="quien"></span> <button id="btn-salir" class="principal" type="button">Salir</button></p>
+    </div>
+  </section>
 
+  <section id="seccion-historial" hidden>
+    <h2>Mi historial</h2>
+    <p id="aviso-historial" class="aviso"></p>
+    <ul id="historial"></ul>
+  </section>
+
+  <script src="config.js"></script>
+  <script src="vendor/supabase-2.121.0.js"></script>
   <script src="src/iva.js"></script>
   <script src="src/precios.js"></script>
   <script src="src/validar.js"></script>
+  <script src="src/historial.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
