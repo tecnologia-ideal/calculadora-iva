@@ -1,0 +1,42 @@
+name: Publicar página
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    env:
+      SUPABASE_URL: ${{ secrets.PRUEBA_SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.PRUEBA_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comprobar que están los datos de la base de PRUEBA
+        run: |
+          faltan=0
+          for v in SUPABASE_URL SUPABASE_ANON_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Falta el secreto de $v (la guarda el líder en Settings > Secrets > Actions)."; faltan=1; fi
+          done
+          exit $faltan
+      - name: Armar la página (solo lo que usa el navegador)
+        run: |
+          mkdir _site
+          cp index.html estilos.css app.js _site/
+          cp -r src vendor _site/
+          node -e "require('fs').writeFileSync('_site/config.js', 'window.CONFIG_SUPABASE = ' + JSON.stringify({ url: process.env.SUPABASE_URL, anonKey: process.env.SUPABASE_ANON_KEY }) + ';\n')"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: despliegue
+        uses: actions/deploy-pages@v4
