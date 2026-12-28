@@ -1,0 +1,29 @@
+name: Unión automática de nivel Automático
+# Activa la unión automática solo en PR marcados Automático. La unión ocurre
+# únicamente cuando pasan todos los chequeos obligatorios, incluido `nivel`,
+# que falla si por los archivos el nivel mínimo es mayor.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  activar:
+    runs-on: ubuntu-latest
+    # Solo PR de este mismo repositorio y que no estén en borrador.
+    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    steps:
+      - name: Activar unión automática si el PR es Automático
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CUERPO: ${{ github.event.pull_request.body }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          marcado() { printf '%s' "$CUERPO" | grep -Eiq "\[x\][[:space:]]*$1"; }
+          if marcado 'Autom' && ! marcado 'Coordinador' && ! marcado 'L(í|i)der'; then
+            gh pr merge "$PR_URL" --auto --squash
+            echo "Unión automática activada." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "El PR no está marcado solo como Automático; no se activa la unión automática." >> "$GITHUB_STEP_SUMMARY"
+          fi
