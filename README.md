@@ -50,3 +50,6 @@ El candado de `main`, el acceso de Claude, el tablero y las conexiones con Verce
 | Coordinador | Coordinador | Pantallas y funciones que no tocan dinero, permisos ni datos |
 | Líder | Líder | Dinero, permisos o datos |
 Ante la duda, el nivel más alto. Etiquetas en las tareas: `aprueba:nadie`, `aprueba:coordinador`, `aprueba:lider` (las pone un flujo automático al crear la tarea; sin probar).
+
+## Base de datos conectada (PRUEBA)
+La página publicada de `calculadora-iva` se conecta a un proyecto de Supabase de **PRUEBA**, con usuarios y cálculos de mentira. Nada de esto es real ni de clientes. Los datos de conexión (URL y llave pública) y los usuarios de prueba viven en los secretos de GitHub (`PRUEBA_*`); el flujo `rls` comprueba con dos usuarios que cada quien ve solo lo suyo, y el flujo `publicar-pagina` arma la página con esa conexión.
