@@ -53,3 +53,6 @@ Ante la duda, el nivel más alto. Etiquetas en las tareas: `aprueba:nadie`, `apr
 
 ## Base de datos conectada (PRUEBA)
 La página publicada de `calculadora-iva` se conecta a un proyecto de Supabase de **PRUEBA**, con usuarios y cálculos de mentira. Nada de esto es real ni de clientes. Los datos de conexión (URL y llave pública) y los usuarios de prueba viven en los secretos de GitHub (`PRUEBA_*`); el flujo `rls` comprueba con dos usuarios que cada quien ve solo lo suyo, y el flujo `publicar-pagina` arma la página con esa conexión.
+
+## Unión automática
+Los cambios de nivel Automático (solo texto o estilos) se unen solos cuando pasan todos los chequeos; nadie presiona nada. Los de nivel Coordinador o Líder siguen esperando a una persona.
