@@ -48,7 +48,7 @@ jobs:
           for i in $(seq 1 70); do
             estado=$(gh pr view "$PR_URL" --json state --jq .state)
             if [ "$estado" = "MERGED" ]; then
-              gh workflow run publicar-pagina.yml --ref main
+              gh workflow run publicar-pagina.yml --repo "$GITHUB_REPOSITORY" --ref main
               echo "PR unido; se pidió publicar la página." >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
