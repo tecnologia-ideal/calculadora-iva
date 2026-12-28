@@ -56,3 +56,5 @@ La página publicada de `calculadora-iva` se conecta a un proyecto de Supabase d
 
 ## Unión automática
 Los cambios de nivel Automático (solo texto o estilos) se unen solos cuando pasan todos los chequeos; nadie presiona nada. Los de nivel Coordinador o Líder siguen esperando a una persona.
+
+Cuando un cambio Automático se une solo, el issue de la tarea también se cierra solo.
