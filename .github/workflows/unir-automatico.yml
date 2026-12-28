@@ -28,10 +28,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CUERPO: ${{ github.event.pull_request.body }}
           PR_URL: ${{ github.event.pull_request.html_url }}
+          TITULO: ${{ github.event.pull_request.title }}
+          NUMERO: ${{ github.event.pull_request.number }}
         run: |
           marcado() { printf '%s' "$CUERPO" | grep -Eiq "\[x\][[:space:]]*$1"; }
           if marcado 'Autom' && ! marcado 'Coordinador' && ! marcado 'L(í|i)der'; then
-            gh pr merge "$PR_URL" --auto --squash
+            gh pr merge "$PR_URL" --auto --squash --subject "$TITULO (#$NUMERO)" --body "$CUERPO"
             echo "automatico=si" >> "$GITHUB_OUTPUT"
             echo "Unión automática activada." >> "$GITHUB_STEP_SUMMARY"
           else
