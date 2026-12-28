@@ -2,19 +2,28 @@ name: Unión automática de nivel Automático
 # Activa la unión automática solo en PR marcados Automático. La unión ocurre
 # únicamente cuando pasan todos los chequeos obligatorios, incluido `nivel`,
 # que falla si por los archivos el nivel mínimo es mayor.
+# Si el PR deja de ser solo Automático, se cancela la unión automática.
+# Una unión hecha con el token de Actions no dispara la publicación de la página,
+# así que este flujo la pide a mano cuando el PR se une.
 on:
   pull_request:
     types: [opened, reopened, synchronize, edited, ready_for_review]
 permissions:
   contents: write
   pull-requests: write
+  actions: write
+concurrency:
+  group: unir-automatico-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 jobs:
   activar:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     # Solo PR de este mismo repositorio y que no estén en borrador.
     if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
     steps:
-      - name: Activar unión automática si el PR es Automático
+      - name: Activar o cancelar la unión automática según el nivel marcado
+        id: nivel
         env:
           GH_TOKEN: ${{ github.token }}
           CUERPO: ${{ github.event.pull_request.body }}
@@ -23,7 +32,27 @@ jobs:
           marcado() { printf '%s' "$CUERPO" | grep -Eiq "\[x\][[:space:]]*$1"; }
           if marcado 'Autom' && ! marcado 'Coordinador' && ! marcado 'L(í|i)der'; then
             gh pr merge "$PR_URL" --auto --squash
+            echo "automatico=si" >> "$GITHUB_OUTPUT"
             echo "Unión automática activada." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "El PR no está marcado solo como Automático; no se activa la unión automática." >> "$GITHUB_STEP_SUMMARY"
+            gh pr merge "$PR_URL" --disable-auto || true
+            echo "automatico=no" >> "$GITHUB_OUTPUT"
+            echo "El PR no está marcado solo como Automático; unión automática desactivada." >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Pedir la publicación de la página cuando el PR se una
+        if: steps.nivel.outputs.automatico == 'si'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          for i in $(seq 1 70); do
+            estado=$(gh pr view "$PR_URL" --json state --jq .state)
+            if [ "$estado" = "MERGED" ]; then
+              gh workflow run publicar-pagina.yml --ref main
+              echo "PR unido; se pidió publicar la página." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            [ "$estado" = "CLOSED" ] && exit 0
+            sleep 20
+          done
+          echo "El PR no se unió en 25 minutos; no se pidió publicar." >> "$GITHUB_STEP_SUMMARY"
